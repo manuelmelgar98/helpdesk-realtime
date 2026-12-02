@@ -1,4 +1,4 @@
 /**
- * Módulo de tickets: alta de tickets, flujo de estados y conversación.
+ * Módulo de tickets: alta de usuarios.
  */
-package io.github.manuelmelgar98.helpdesk.notifications;
+package io.github.manuelmelgar98.helpdesk.users;
