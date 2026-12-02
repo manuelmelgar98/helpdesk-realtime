@@ -1,4 +1,5 @@
 # Helpdesk Realtime
+[![CI](https://github.com/manuelmelgar98/helpdesk-realtime/actions/workflows/ci.yml/badge.svg)](https://github.com/manuelmelgar98/helpdesk-realtime/actions/workflows/ci.yml)
 
 Sistema de tickets de soporte de TI en tiempo real. Cualquier empleado, aunque nunca haya levantado un ticket, reporta un problema en menos de un minuto; el equipo de TI lo atiende y le da seguimiento en vivo.
 
