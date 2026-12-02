@@ -1,1 +1,67 @@
-# helpdesk-realtime
+# Helpdesk Realtime
+
+Sistema de tickets de soporte de TI en tiempo real. Cualquier empleado, aunque nunca haya levantado un ticket, reporta un problema en menos de un minuto; el equipo de TI lo atiende y le da seguimiento en vivo.
+
+> 🚧 **En construcción.** Este repositorio se desarrolla por sprints con Scrum. Hoy contiene el proyecto base; las funcionalidades se agregan historia por historia.
+
+## Roles
+
+| Rol | Qué hace |
+|---|---|
+| Usuario | Reporta problemas y sigue el estado de sus tickets |
+| Agente de TI | Atiende y resuelve los tickets asignados |
+| Supervisor | Asigna la carga de trabajo y mide tiempos de respuesta |
+
+## Stack
+
+- **Backend:** Java 21, Spring Boot 4, Maven
+- **Base de datos:** PostgreSQL *(próximamente)*
+- **Frontend:** Angular *(próximamente)*
+
+## Arquitectura
+
+Monolito modular. Cada módulo es un paquete bajo `io.github.manuelmelgar98.helpdesk`:
+
+| Módulo | Responsabilidad |
+|---|---|
+| `tickets` | Alta de tickets, flujo de estados y conversación |
+| `users` | Usuarios, roles y autenticación |
+| `notifications` | Avisos en la app, por correo y por SMS |
+
+## Cómo correrlo
+
+### Requisitos
+
+- **JDK 21.** Verifica con `java -version`.
+- No necesitas instalar Maven: el proyecto incluye el Maven Wrapper (`mvnw`).
+
+### Pasos
+
+```bash
+git clone https://github.com/manuelmelgar98/helpdesk-realtime.git
+cd helpdesk-realtime
+```
+
+Arranca la aplicación:
+
+```bash
+# Linux / macOS
+./mvnw spring-boot:run
+
+# Windows (PowerShell)
+.\mvnw spring-boot:run
+```
+
+La aplicación está lista cuando el log muestra `Tomcat started on port 8080`. Para detenerla, presiona `Ctrl + C`.
+
+### Pruebas
+
+```bash
+./mvnw test
+```
+
+## Forma de trabajo
+
+- Scrum con sprints de una semana, gestionado en Jira (proyecto `HELP`).
+- Una rama por historia (`HELP-<n>-descripcion`) y commits que empiezan con la clave de la historia.
+- Todo cambio entra a `main` mediante pull request con revisión de código.
