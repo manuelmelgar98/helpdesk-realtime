@@ -16,7 +16,7 @@ Sistema de tickets de soporte de TI en tiempo real. Cualquier empleado, aunque n
 ## Stack
 
 - **Backend:** Java 21, Spring Boot 4, Maven
-- **Base de datos:** PostgreSQL *(próximamente)*
+- **Base de datos:** PostgreSQL 17 (Docker Compose)
 - **Frontend:** Angular *(próximamente)*
 
 ## Arquitectura
@@ -30,6 +30,53 @@ Monolito modular. Cada módulo es un paquete bajo `io.github.manuelmelgar98.help
 | `notifications` | Avisos en la app, por correo y por SMS |
 
 ## Cómo correrlo
+
+### Requisitos
+
+- **JDK 21.** Verifica con `java -version`.
+- **Docker Desktop** (o Docker Engine con Compose v2), en ejecución.
+- No necesitas instalar Maven: el proyecto incluye el Maven Wrapper (`mvnw`).
+
+### Pasos
+
+```bash
+git clone https://github.com/manuelmelgar98/helpdesk-realtime.git
+cd helpdesk-realtime
+```
+
+Crea tu archivo de configuración local a partir del ejemplo y cambia la contraseña:
+
+```bash
+cp .env.example .env              # Windows (PowerShell): Copy-Item .env.example .env
+```
+
+Levanta PostgreSQL:
+
+```bash
+docker compose up -d
+```
+
+Arranca la aplicación:
+
+```bash
+# Linux / macOS
+./mvnw spring-boot:run
+
+# Windows (PowerShell)
+.\mvnw spring-boot:run
+```
+
+Comprueba que está conectada a la base: http://localhost:8080/actuator/health debe responder `"db":{"status":"UP"}`.
+
+> PostgreSQL se expone en el puerto `5433` (configurable con `DB_PORT` en `.env`) para no chocar con una instalación local en el `5432`.
+
+### Pruebas
+
+Las pruebas levantan su propio PostgreSQL con Testcontainers, así que solo necesitas Docker en ejecución:
+
+```bash
+./mvnw verify
+```
 
 ### Requisitos
 
