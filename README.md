@@ -68,6 +68,10 @@ Arranca la aplicación:
 
 Comprueba que está conectada a la base: http://localhost:8080/actuator/health debe responder `"db":{"status":"UP"}`.
 
+Al arrancar, **Flyway** crea el esquema de la base de datos y carga los datos iniciales. Las migraciones están en `src/main/resources/db/migration`; Hibernate solo valida que las entidades coincidan con el esquema (`ddl-auto=validate`), nunca lo modifica.
+
+> Una migración que ya está en `main` no se edita: cualquier cambio al esquema va en un archivo nuevo (`V2__...`, `V3__...`).
+
 > PostgreSQL se expone en el puerto `5433` (configurable con `DB_PORT` en `.env`) para no chocar con una instalación local en el `5432`.
 
 ### Pruebas
