@@ -78,36 +78,6 @@ Las pruebas levantan su propio PostgreSQL con Testcontainers, así que solo nece
 ./mvnw verify
 ```
 
-### Requisitos
-
-- **JDK 21.** Verifica con `java -version`.
-- No necesitas instalar Maven: el proyecto incluye el Maven Wrapper (`mvnw`).
-
-### Pasos
-
-```bash
-git clone https://github.com/manuelmelgar98/helpdesk-realtime.git
-cd helpdesk-realtime
-```
-
-Arranca la aplicación:
-
-```bash
-# Linux / macOS
-./mvnw spring-boot:run
-
-# Windows (PowerShell)
-.\mvnw spring-boot:run
-```
-
-La aplicación está lista cuando el log muestra `Tomcat started on port 8080`. Para detenerla, presiona `Ctrl + C`.
-
-### Pruebas
-
-```bash
-./mvnw test
-```
-
 ## Forma de trabajo
 
 - Scrum con sprints de una semana, gestionado en Jira (proyecto `HELP`).
