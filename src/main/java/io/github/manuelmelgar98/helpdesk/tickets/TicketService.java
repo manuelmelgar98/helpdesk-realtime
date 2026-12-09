@@ -1,0 +1,39 @@
+package io.github.manuelmelgar98.helpdesk.tickets;
+
+import io.github.manuelmelgar98.helpdesk.shared.ResourceNotFoundException;
+import io.github.manuelmelgar98.helpdesk.users.User;
+import io.github.manuelmelgar98.helpdesk.users.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@Transactional(readOnly = true)
+@RequiredArgsConstructor
+public class TicketService {
+
+    private final TicketRepository ticketRepository;
+    private final CategoryRepository categoryRepository;
+    private final UserRepository userRepository;
+
+    @Transactional
+    public TicketResponse create(CreateTicketRequest request) {
+        Category category = categoryRepository.findById(request.categoryId())
+                .orElseThrow(() -> new ResourceNotFoundException("Categoría", request.categoryId()));
+
+        User requester = userRepository.findById(request.requesterId())
+                .orElseThrow(() -> new ResourceNotFoundException("Usuario", request.requesterId()));
+
+        Ticket ticket = new Ticket(
+                request.title(),
+                request.description(),
+                request.priority(),
+                category,
+                requester
+        );
+
+        Ticket savedTicket = ticketRepository.save(ticket);
+
+        return TicketResponse.from(savedTicket);
+    }
+}

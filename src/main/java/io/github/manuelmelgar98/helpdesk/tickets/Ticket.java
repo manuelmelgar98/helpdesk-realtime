@@ -71,7 +71,7 @@ public class Ticket {
                   User requester) {
         this.title = Objects.requireNonNull(title, "title es obligatorio");
         this.description = Objects.requireNonNull(description, "description es obligatorio");
-        this.priority = Objects.requireNonNull(priority, "priority es obligatorio");
+        this.priority = Objects.requireNonNullElse(priority, TicketPriority.MEDIUM);
         this.category = Objects.requireNonNull(category, "category es obligatorio");
         this.requester = Objects.requireNonNull(requester, "requester es obligatorio");
         this.status = TicketStatus.OPEN;
