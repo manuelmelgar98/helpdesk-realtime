@@ -3,10 +3,7 @@ package io.github.manuelmelgar98.helpdesk.tickets;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
@@ -26,4 +23,10 @@ public class TicketController {
                 .toUri();
         return ResponseEntity.created(location).body(response);
     }
+
+    @GetMapping("/{id}")
+    public TicketResponse findById(@PathVariable Long id) {
+        return ticketService.findById(id);
+    }
+
 }
