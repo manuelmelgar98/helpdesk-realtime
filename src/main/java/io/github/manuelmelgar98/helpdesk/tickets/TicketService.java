@@ -36,4 +36,11 @@ public class TicketService {
 
         return TicketResponse.from(savedTicket);
     }
+
+    public TicketResponse findById(Long id) {
+        Ticket ticket = ticketRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Ticket", id));
+        return TicketResponse.from(ticket);
+    }
+
 }

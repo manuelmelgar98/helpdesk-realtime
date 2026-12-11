@@ -11,10 +11,11 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
 
-import static org.hamcrest.Matchers.containsInAnyOrder;
-import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -24,8 +25,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Transactional
 class TicketControllerTest {
 
-    @Autowired MockMvc mockMvc;
-    @Autowired UserRepository userRepository;
+    @Autowired
+    MockMvc mockMvc;
+    @Autowired
+    UserRepository userRepository;
 
     @Test
     void createsTicketWithDefaultPriority() throws Exception {
@@ -91,6 +94,41 @@ class TicketControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.detail").value(containsString("999")));
+    }
+
+    @Test
+    void findsTicketByLocationUrl() throws Exception {
+        User requester = userRepository.save(new User("Ana López", "ana@example.com", UserRole.USER));
+
+        String body = """
+                {"title": "No enciende la impresora",
+                 "description": "Desde esta mañana",
+                 "categoryId": 1,
+                 "requesterId": %d}
+                """.formatted(requester.getId());
+
+        MvcResult result = mockMvc.perform(post("/api/tickets")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String location = result.getResponse().getHeader("Location");
+
+        mockMvc.perform(get(location))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("No enciende la impresora"))
+                .andExpect(jsonPath("$.category.name").value("Hardware y Equipos"))
+                .andExpect(jsonPath("$.requester.name").value("Ana López"))
+                .andExpect(jsonPath("$.assignedTo").value(nullValue()));
+        ;
+    }
+
+    @Test
+    void returnsNotFoundWhenTicketDoesNotExist() throws Exception {
+        mockMvc.perform(get("/api/tickets/999"))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.detail").value(containsString("999")));
     }
 }
