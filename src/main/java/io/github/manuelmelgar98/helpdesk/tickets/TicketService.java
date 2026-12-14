@@ -43,4 +43,18 @@ public class TicketService {
         return TicketResponse.from(ticket);
     }
 
+    @Transactional
+    public TicketResponse assign(Long ticketId, Long technicianId) {
+        Ticket ticket = ticketRepository.findById(ticketId)
+                .orElseThrow(() -> new ResourceNotFoundException("Ticket", ticketId));
+
+        User technician = userRepository.findById(technicianId)
+                .orElseThrow(() -> new ResourceNotFoundException("Usuario", technicianId));
+
+        ticket.assignTo(technician);
+        ticketRepository.flush();
+
+        return TicketResponse.from(ticket);
+    }
+
 }
