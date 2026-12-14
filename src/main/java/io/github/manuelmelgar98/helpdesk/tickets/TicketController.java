@@ -29,10 +29,4 @@ public class TicketController {
         return ticketService.findById(id);
     }
 
-    @PatchMapping("/{id}/assignee")
-    public TicketResponse assign(@PathVariable Long id,
-                                 @RequestBody @Valid AssignTechnicianRequest request) {
-        return ticketService.assign(id, request.technicianId());
-    }
-
 }

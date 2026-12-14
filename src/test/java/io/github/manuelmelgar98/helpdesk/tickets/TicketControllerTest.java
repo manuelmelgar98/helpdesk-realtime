@@ -4,20 +4,19 @@ import io.github.manuelmelgar98.helpdesk.TestcontainersConfiguration;
 import io.github.manuelmelgar98.helpdesk.users.User;
 import io.github.manuelmelgar98.helpdesk.users.UserRepository;
 import io.github.manuelmelgar98.helpdesk.users.UserRole;
-import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.hamcrest.Matchers.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
@@ -30,14 +29,6 @@ class TicketControllerTest {
     MockMvc mockMvc;
     @Autowired
     UserRepository userRepository;
-    @Autowired
-    TicketRepository ticketRepository;
-    @Autowired
-    CategoryRepository categoryRepository;
-    @Autowired
-    JdbcTemplate jdbcTemplate;
-    @Autowired
-    EntityManager entityManager;
 
     @Test
     void createsTicketWithDefaultPriority() throws Exception {
@@ -139,85 +130,5 @@ class TicketControllerTest {
                 .andExpect(status().isNotFound())
                 .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.detail").value(containsString("999")));
-    }
-
-    @Test
-    void assignsTechnicianToOpenTicket() throws Exception {
-        User requester = userRepository.save(
-                new User("Ana López", "ana@example.com", UserRole.USER));
-        User technician = userRepository.save(
-                new User("Carlos Ruiz", "carlos@example.com", UserRole.TECHNICIAN));
-        Category category = categoryRepository.findById(1L).orElseThrow();
-
-        Ticket ticket = ticketRepository.save(new Ticket(
-                "No enciende la impresora",
-                "Desde esta mañana",
-                null,
-                category,
-                requester));
-
-        String body = """
-                {"technicianId": %d}
-                """.formatted(technician.getId());
-
-        mockMvc.perform(patch("/api/tickets/{id}/assignee", ticket.getId())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(body))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.assignedTo.id").value(technician.getId()))
-                .andExpect(jsonPath("$.assignedTo.name").value("Carlos Ruiz"));
-    }
-
-    @Test
-    void rejectsAssignmentToNonTechnician() throws Exception {
-        User requester = userRepository.save(
-                new User("Ana López", "ana@example.com", UserRole.USER));
-        Category category = categoryRepository.findById(1L).orElseThrow();
-
-        Ticket ticket = ticketRepository.save(new Ticket(
-                "No enciende la impresora",
-                "Desde esta mañana",
-                null,
-                category,
-                requester));
-
-        String body = """
-                {"technicianId": %d}
-                """.formatted(requester.getId());
-
-        mockMvc.perform(patch("/api/tickets/{id}/assignee", ticket.getId())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(body))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.detail").value(containsString("TECHNICIAN")));
-    }
-
-    @Test
-    void rejectsAssignmentWhenTicketIsClosed() throws Exception {
-        User requester = userRepository.save(
-                new User("Ana López", "ana@example.com", UserRole.USER));
-        User technician = userRepository.save(
-                new User("Carlos Ruiz", "carlos@example.com", UserRole.TECHNICIAN));
-        Category category = categoryRepository.findById(1L).orElseThrow();
-
-        Ticket ticket = ticketRepository.save(new Ticket(
-                "No enciende la impresora",
-                "Desde esta mañana",
-                null,
-                category,
-                requester));
-
-        jdbcTemplate.update("UPDATE tickets SET status = 'CLOSED' WHERE id = ?", ticket.getId());
-        entityManager.clear();
-
-        String body = """
-            {"technicianId": %d}
-            """.formatted(technician.getId());
-
-        mockMvc.perform(patch("/api/tickets/{id}/assignee", ticket.getId())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(body))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.detail").value(containsString("cerrado")));
     }
 }

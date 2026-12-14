@@ -1,8 +1,6 @@
 package io.github.manuelmelgar98.helpdesk.tickets;
 
-import io.github.manuelmelgar98.helpdesk.shared.BusinessRuleException;
 import io.github.manuelmelgar98.helpdesk.users.User;
-import io.github.manuelmelgar98.helpdesk.users.UserRole;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import jakarta.persistence.Id;
@@ -77,19 +75,5 @@ public class Ticket {
         this.category = Objects.requireNonNull(category, "category es obligatorio");
         this.requester = Objects.requireNonNull(requester, "requester es obligatorio");
         this.status = TicketStatus.OPEN;
-    }
-
-    public void assignTo(User technician) {
-        Objects.requireNonNull(technician, "technician es obligatorio");
-
-        if (this.status == TicketStatus.CLOSED) {
-            throw new BusinessRuleException("Un ticket cerrado no se puede reasignar");
-        }
-
-        if (technician.getRole() != UserRole.TECHNICIAN) {
-            throw new BusinessRuleException("Solo se puede asignar el ticket a un usuario con rol TECHNICIAN");
-        }
-
-        this.assignedTo = technician;
     }
 }
