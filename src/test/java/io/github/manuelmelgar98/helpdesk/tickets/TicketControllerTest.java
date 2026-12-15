@@ -143,18 +143,9 @@ class TicketControllerTest {
 
     @Test
     void assignsTechnicianToOpenTicket() throws Exception {
-        User requester = userRepository.save(
-                new User("Ana López", "ana@example.com", UserRole.USER));
         User technician = userRepository.save(
                 new User("Carlos Ruiz", "carlos@example.com", UserRole.TECHNICIAN));
-        Category category = categoryRepository.findById(1L).orElseThrow();
-
-        Ticket ticket = ticketRepository.save(new Ticket(
-                "No enciende la impresora",
-                "Desde esta mañana",
-                null,
-                category,
-                requester));
+        Ticket ticket = saveOpenTicket();
 
         String body = """
                 {"technicianId": %d}
@@ -170,20 +161,11 @@ class TicketControllerTest {
 
     @Test
     void rejectsAssignmentToNonTechnician() throws Exception {
-        User requester = userRepository.save(
-                new User("Ana López", "ana@example.com", UserRole.USER));
-        Category category = categoryRepository.findById(1L).orElseThrow();
-
-        Ticket ticket = ticketRepository.save(new Ticket(
-                "No enciende la impresora",
-                "Desde esta mañana",
-                null,
-                category,
-                requester));
+        Ticket ticket = saveOpenTicket();
 
         String body = """
                 {"technicianId": %d}
-                """.formatted(requester.getId());
+                """.formatted(ticket.getRequester().getId());
 
         mockMvc.perform(patch("/api/tickets/{id}/assignee", ticket.getId())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -194,30 +176,83 @@ class TicketControllerTest {
 
     @Test
     void rejectsAssignmentWhenTicketIsClosed() throws Exception {
-        User requester = userRepository.save(
-                new User("Ana López", "ana@example.com", UserRole.USER));
         User technician = userRepository.save(
                 new User("Carlos Ruiz", "carlos@example.com", UserRole.TECHNICIAN));
-        Category category = categoryRepository.findById(1L).orElseThrow();
 
-        Ticket ticket = ticketRepository.save(new Ticket(
-                "No enciende la impresora",
-                "Desde esta mañana",
-                null,
-                category,
-                requester));
+        Ticket ticket = saveOpenTicket();
 
         jdbcTemplate.update("UPDATE tickets SET status = 'CLOSED' WHERE id = ?", ticket.getId());
         entityManager.clear();
 
         String body = """
-            {"technicianId": %d}
-            """.formatted(technician.getId());
+                {"technicianId": %d}
+                """.formatted(technician.getId());
 
         mockMvc.perform(patch("/api/tickets/{id}/assignee", ticket.getId())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.detail").value(containsString("cerrado")));
+    }
+
+    @Test
+    void changesStatusToInProgress() throws Exception {
+        User technician = userRepository.save(
+                new User("Carlos Ruiz", "carlos@example.com", UserRole.TECHNICIAN));
+        Ticket ticket = saveOpenTicket();
+        ticket.assignTo(technician);
+
+        String body = """
+                {"status": "IN_PROGRESS"}
+                """;
+
+        mockMvc.perform(patch("/api/tickets/{id}/status", ticket.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("IN_PROGRESS"));
+    }
+
+    private Ticket saveOpenTicket() {
+        User requester = userRepository.save(
+                new User("Ana López", "ana@example.com", UserRole.USER));
+        Category category = categoryRepository.findById(1L).orElseThrow();
+
+        return ticketRepository.save(new Ticket(
+                "No enciende la impresora",
+                "Desde esta mañana",
+                null,
+                category,
+                requester));
+    }
+
+    @Test
+    void rejectsInvalidTransition() throws Exception {
+        Ticket ticket = saveOpenTicket();
+
+        String body = """
+            {"status": "CLOSED"}
+            """;
+
+        mockMvc.perform(patch("/api/tickets/{id}/status", ticket.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value(containsString("OPEN a CLOSED")));
+    }
+
+    @Test
+    void rejectsInProgressWithoutTechnician() throws Exception {
+        Ticket ticket = saveOpenTicket();
+
+        String body = """
+            {"status": "IN_PROGRESS"}
+            """;
+
+        mockMvc.perform(patch("/api/tickets/{id}/status", ticket.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value(containsString("técnico")));
     }
 }

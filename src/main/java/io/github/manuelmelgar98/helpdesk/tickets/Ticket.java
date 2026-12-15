@@ -92,4 +92,18 @@ public class Ticket {
 
         this.assignedTo = technician;
     }
+
+    public void changeStatus(TicketStatus newStatus) {
+        Objects.requireNonNull(newStatus, "newStatus es obligatorio");
+
+        if (!this.status.canTransitionTo(newStatus)) {
+            throw new BusinessRuleException("No se puede cambiar el estado de " + this.status + " a " + newStatus);
+        }
+
+        if (newStatus == TicketStatus.IN_PROGRESS && this.assignedTo == null) {
+            throw new BusinessRuleException("No se puede pasar a IN_PROGRESS sin un técnico asignado");
+        }
+
+        this.status = newStatus;
+    }
 }

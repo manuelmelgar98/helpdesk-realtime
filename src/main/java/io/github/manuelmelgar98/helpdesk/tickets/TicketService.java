@@ -57,4 +57,15 @@ public class TicketService {
         return TicketResponse.from(ticket);
     }
 
+    @Transactional
+    public TicketResponse changeStatus(Long ticketId, TicketStatus newStatus) {
+        Ticket ticket = ticketRepository.findById(ticketId)
+                .orElseThrow(() -> new ResourceNotFoundException("Ticket", ticketId));
+
+        ticket.changeStatus(newStatus);
+        ticketRepository.flush();
+
+        return TicketResponse.from(ticket);
+    }
+
 }
