@@ -35,4 +35,10 @@ public class TicketController {
         return ticketService.assign(id, request.technicianId());
     }
 
+    @PatchMapping("/{id}/status")
+    public TicketResponse changeStatus(@PathVariable Long id,
+                                 @RequestBody @Valid ChangeStatusRequest request) {
+        return ticketService.changeStatus(id, request.status());
+    }
+
 }
