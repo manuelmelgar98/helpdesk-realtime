@@ -4,6 +4,8 @@ import io.github.manuelmelgar98.helpdesk.shared.ResourceNotFoundException;
 import io.github.manuelmelgar98.helpdesk.users.User;
 import io.github.manuelmelgar98.helpdesk.users.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,6 +43,11 @@ public class TicketService {
         Ticket ticket = ticketRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Ticket", id));
         return TicketResponse.from(ticket);
+    }
+
+    public Page<TicketSummaryResponse> findAll(TicketStatus status, Pageable pageable) {
+        return ticketRepository.findAllWithCategory(status, pageable)
+                .map(TicketSummaryResponse::from);
     }
 
     @Transactional

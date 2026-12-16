@@ -213,6 +213,32 @@ class TicketControllerTest {
                 .andExpect(jsonPath("$.status").value("IN_PROGRESS"));
     }
 
+    @Test
+    void listsTicketsNewestFirstAndFiltersByStatus() throws Exception {
+        User requester = userRepository.save(
+                new User("Ana López", "ana@example.com", UserRole.USER));
+        User technician = userRepository.save(
+                new User("Carlos Ruiz", "carlos@example.com", UserRole.TECHNICIAN));
+        Category category = categoryRepository.findById(1L).orElseThrow();
+
+        ticketRepository.save(new Ticket("Primer ticket", "Desc", null, category, requester));
+        Ticket second = ticketRepository.save(new Ticket("Segundo ticket", "Desc", null, category, requester));
+        ticketRepository.save(new Ticket("Tercer ticket", "Desc", null, category, requester));
+
+        second.assignTo(technician);
+        second.changeStatus(TicketStatus.IN_PROGRESS);
+
+        mockMvc.perform(get("/api/tickets"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.page.totalElements").value(3))
+                .andExpect(jsonPath("$.content[0].title").value("Tercer ticket"));
+
+        mockMvc.perform(get("/api/tickets?status=IN_PROGRESS"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.page.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].title").value("Segundo ticket"));
+    }
+
     private Ticket saveOpenTicket() {
         User requester = userRepository.save(
                 new User("Ana López", "ana@example.com", UserRole.USER));
